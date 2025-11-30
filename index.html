@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة التفاعلي - الجزء الثاني</title>
+    <style>
+        :root {
+            --primary-red: #C62828;
+            --primary-yellow: #FFD600;
+            --dark-black: #212121;
+            --light-gray: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            color: var(--dark-black);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-red), #B71C1C);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background-color: var(--primary-yellow);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 3px solid var(--dark-black);
+        }
+        
+        .question-container {
+            padding: 20px;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-yellow);
+        }
+        
+        .question-number {
+            background-color: var(--primary-red);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+            margin-right: 15px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .option.selected {
+            background-color: var(--primary-yellow);
+            border-color: var(--dark-black);
+            font-weight: bold;
+        }
+        
+        .option input {
+            margin-left: 10px;
+        }
+        
+        .show-answer {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .show-answer:hover {
+            background-color: #B71C1C;
+        }
+        
+        .correct-answer {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .submit-section {
+            text-align: center;
+            padding: 30px;
+            background-color: var(--light-gray);
+            border-top: 3px solid var(--primary-yellow);
+        }
+        
+        .submit-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #B71C1C;
+        }
+        
+        .results {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            background-color: white;
+            border-top: 3px solid var(--primary-yellow);
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-red);
+            margin: 20px 0;
+        }
+        
+        .level {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-yellow);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-red);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--dark-black);
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .section-title {
+            background-color: var(--primary-yellow);
+            padding: 10px 20px;
+            margin: 30px 0 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary-red);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>بنك الأسئلة التفاعلي - الجزء الثاني</h1>
+            <div class="subtitle">اختبار مفاهيم اللغة الإنجليزية - معاني الكلمات والتعابير</div>
+        </header>
+        
+        <div class="instructions">
+            <p>اختر الإجابة الصحيحة لكل سؤال، ثم اضغط على زر "عرض النتائج" في الأسفل</p>
+            <div class="progress-text">التقدم: <span id="progress-value">0</span>%</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="questions-container">
+            <!-- سيتم إضافة الأسئلة هنا ديناميكياً -->
+        </div>
+        
+        <div class="submit-section">
+            <button class="submit-btn" onclick="calculateResults()">عرض النتائج</button>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>نتيجة الاختبار</h2>
+            <div class="score" id="score">0%</div>
+            <div class="level" id="level">مستوى غير محدد</div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div>إجابات صحيحة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="wrongCount">0</div>
+                    <div>إجابات خاطئة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="unansweredCount">0</div>
+                    <div>أسئلة لم تُجب عليها</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button class="submit-btn" onclick="resetQuiz()">إعادة الاختبار</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>جميع الحقوق محفوظة &copy; إيمن القهوجي 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات الأسئلة (الجزء الثاني)
+        const questions = [
+            // Personality Adjectives - النمط الأول
+            {
+                id: 'q27',
+                text: 'One of the following nouns means: "devoting time and energy to something."',
+                options: [
+                    'a) commitment',
+                    'b) spontaneity',
+                    'c) discretion',
+                    'd) humility'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية - النمط الأول'
+            },
+            {
+                id: 'q28',
+                text: '______ is the quality of living in the moment and not planning.',
+                options: [
+                    'a) spontaneity',
+                    'b) commitment',
+                    'c) humility',
+                    'd) mercy'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية - النمط الأول'
+            },
+            {
+                id: 'q29',
+                text: '______ is a kind of honesty and straightforwardness.',
+                options: [
+                    'a) frankness',
+                    'b) tactfulness',
+                    'c) discretion',
+                    'd) humility'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية - النمط الأول'
+            },
+            {
+                id: 'q30',
+                text: '______ is a situation which you can trust will not change.',
+                options: [
+                    'a) mercy',
+                    'b) stability',
+                    'c) assertiveness',
+                    'd) sincerity'
+                ],
+                correct: 'b',
+                section: 'الصفات الشخصية - النمط الأول'
+            },
+            {
+                id: 'q31',
+                text: '______ is the ability to give feedback without upsetting anyone.',
+                options: [
+                    'a) humility',
+                    'b) inclusiveness',
+                    'c) spontaneity',
+                    'd) tactfulness'
+                ],
+                correct: 'd',
+                section: 'الصفات الشخصية - النمط الأول'
+            },
+            // Personality Adjectives - النمط الثاني
+            {
+                id: 'q32',
+                text: 'Choose the correct adjective: It wasn\'t very ______ to comment on the size of her feet.',
+                options: [
+                    'a) committed',
+                    'b) tactful',
+                    'c) spontaneous',
+                    'd) stable'
+                ],
+                correct: 'b',
+                section: 'الصفات الشخصية - النمط الثاني'
+            },
+            {
+                id: 'q33',
+                text: 'I\'m sorry, but we need to have a ______ discussion about your negative attitude.',
+                options: [
+                    'a) frank',
+                    'b) humble',
+                    'c) spontaneous',
+                    'd) merciful'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية - النمط الثاني'
+            },
+            {
+                id: 'q34',
+                text: 'I don\'t feel that you are sufficiently ______ to this job. You turn up late almost every day.',
+                options: [
+                    'a) committed',
+                    'b) frank',
+                    'c) humble',
+                    'd) sincere'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية - النمط الثاني'
+            },
+            {
+                id: 'q35',
+                text: 'Do you have to plan everything in such detail? What\'s wrong with being ______?',
+                options: [
+                    'a) assertive',
+                    'b) tactful',
+                    'c) inclusive',
+                    'd) spontaneous'
+                ],
+                correct: 'd',
+                section: 'الصفات الشخصية - النمط الثاني'
+            },
+            {
+                id: 'q36',
+                text: 'The government advises against travel until the political situation is more ______.',
+                options: [
+                    'a) frank',
+                    'b) merciful',
+                    'c) stable',
+                    'd) passionate'
+                ],
+                correct: 'c',
+                section: 'الصفات الشخصية - النمط الثاني'
+            },
+            // Fixed Expressions - النمط الأول
+            {
+                id: 'q37',
+                text: 'One of the following fixed expressions means: "Feel excitement and enjoyment"',
+                options: [
+                    'a) get a kick out of',
+                    'b) plump for',
+                    'c) be not that into',
+                    'd) makes us tick'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الأول'
+            },
+            {
+                id: 'q38',
+                text: 'One of the following fixed expressions means: "Not be very keen on something"',
+                options: [
+                    'a) be not that into',
+                    'b) be wild about',
+                    'c) set great store by',
+                    'd) click with'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الأول'
+            },
+            {
+                id: 'q39',
+                text: 'One of the following fixed expressions means: "Match with"',
+                options: [
+                    'a) plump for',
+                    'b) get a kick out of',
+                    'c) say a lot about us',
+                    'd) be in line with'
+                ],
+                correct: 'd',
+                section: 'التعبيرات الثابتة - النمط الأول'
+            },
+            {
+                id: 'q40',
+                text: 'One of the following fixed expressions means: "Makes us behave in a certain way"',
+                options: [
+                    'a) makes us tick',
+                    'b) click with',
+                    'c) be wild about',
+                    'd) be not that into'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الأول'
+            },
+            // Fixed Expressions - النمط الثاني
+            {
+                id: 'q41',
+                text: 'What does the underlined expression mean: "She isn\'t that into horror movies."',
+                options: [
+                    'a) Be crazy about something',
+                    'b) Not be very keen on something',
+                    'c) Makes us behave in a certain way',
+                    'd) Consider something to be important'
+                ],
+                correct: 'b',
+                section: 'التعبيرات الثابتة - النمط الثاني'
+            },
+            {
+                id: 'q42',
+                text: 'What does the underlined expression mean: "Their opinions are always in line with company policy."',
+                options: [
+                    'a) Match with',
+                    'b) Feel excitement and enjoyment',
+                    'c) Reveal our traits',
+                    'd) Choose'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الثاني'
+            },
+            {
+                id: 'q43',
+                text: 'What does the underlined expression mean: "Reading books really makes us tick."',
+                options: [
+                    'a) Makes us behave in a certain way',
+                    'b) Be crazy about something',
+                    'c) Hit it off with someone',
+                    'd) Not be very keen on something'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الثاني'
+            },
+            {
+                id: 'q44',
+                text: 'What does the underlined expression mean: "I really clicked with my new roommate."',
+                options: [
+                    'a) Reveal our traits',
+                    'b) Hit it off with someone',
+                    'c) Choose',
+                    'd) Feel excitement and enjoyment'
+                ],
+                correct: 'b',
+                section: 'التعبيرات الثابتة - النمط الثاني'
+            },
+            // Fixed Expressions - النمط الثالث
+            {
+                id: 'q45',
+                text: 'Choose the correct preposition: "I clicked ______ her straightaway and we\'ve been friends."',
+                options: [
+                    'a) about',
+                    'b) by',
+                    'c) into',
+                    'd) with'
+                ],
+                correct: 'd',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            {
+                id: 'q46',
+                text: 'I really get a kick ______ of mystery stories.',
+                options: [
+                    'a) into',
+                    'b) out',
+                    'c) with',
+                    'd) by'
+                ],
+                correct: 'b',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            {
+                id: 'q47',
+                text: 'She sets great store ______ good table manners.',
+                options: [
+                    'a) by',
+                    'b) with',
+                    'c) into',
+                    'd) out'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            {
+                id: 'q48',
+                text: 'Their salaries should be increased in line ______ inflation.',
+                options: [
+                    'a) by',
+                    'b) with',
+                    'c) into',
+                    'd) about'
+                ],
+                correct: 'b',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            {
+                id: 'q49',
+                text: 'Your results say a lot ______ how hard you must have worked.',
+                options: [
+                    'a) about',
+                    'b) with',
+                    'c) by',
+                    'd) into'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            {
+                id: 'q50',
+                text: 'I\'m just not that ______ cooking, it\'s too much effort.',
+                options: [
+                    'a) into',
+                    'b) by',
+                    'c) with',
+                    'd) about'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الثالث'
+            },
+            // Fixed Expressions - النمط الرابع
+            {
+                id: 'q51',
+                text: 'Fill in the blank: "I\'m just ______ cooking, it\'s too much effort."',
+                options: [
+                    'a) not that into',
+                    'b) wild about',
+                    'c) in line with',
+                    'd) click with'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الرابع'
+            },
+            {
+                id: 'q52',
+                text: 'Fill in the blank: "I really ______ mystery stories."',
+                options: [
+                    'a) get a kick out of',
+                    'b) set great store by',
+                    'c) plump for',
+                    'd) say a lot about us'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الرابع'
+            },
+            {
+                id: 'q53',
+                text: 'Fill in the blank: "She ______ good table manners."',
+                options: [
+                    'a) sets great store by',
+                    'b) gets a kick out of',
+                    'c) is wild about',
+                    'd) clicks with'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الرابع'
+            },
+            {
+                id: 'q54',
+                text: 'Fill in the blank: "Your results ______ how hard you must have worked."',
+                options: [
+                    'a) say a lot about',
+                    'b) set great store by',
+                    'c) plump for',
+                    'd) makes us tick'
+                ],
+                correct: 'a',
+                section: 'التعبيرات الثابتة - النمط الرابع'
+            },
+            {
+                id: 'q55',
+                text: 'Fill in the blank: "I ______ her straightaway and we\'ve been friends ever since."',
+                options: [
+                    'a) plumped for',
+                    'b) got a kick out of',
+                    'c) clicked with',
+                    'd) set great store by'
+                ],
+                correct: 'c',
+                section: 'التعبيرات الثابتة - النمط الرابع'
+            },
+            // Vocabulary - النمط الأول
+            {
+                id: 'q70',
+                text: 'One of the following words means: "Helping something or somebody to develop"',
+                options: [
+                    'a) nurture',
+                    'b) trait',
+                    'c) vulnerability',
+                    'd) disposition'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الأول'
+            },
+            {
+                id: 'q71',
+                text: 'One of the following words means: "What will happen in the future"',
+                options: [
+                    'a) destiny',
+                    'b) hereditary',
+                    'c) proponents',
+                    'd) oversimplification'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الأول'
+            },
+            {
+                id: 'q72',
+                text: 'One of the following words means: "Character or personality"',
+                options: [
+                    'a) disposition',
+                    'b) moulded',
+                    'c) offspring',
+                    'd) vulnerability'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الأول'
+            },
+            {
+                id: 'q73',
+                text: 'One of the following words means: "Passed from parent to child"',
+                options: [
+                    'a) trait',
+                    'b) nurture',
+                    'c) hereditary',
+                    'd) destiny'
+                ],
+                correct: 'c',
+                section: 'المفردات - النمط الأول'
+            },
+            {
+                id: 'q74',
+                text: 'One of the following words means: "Suggest"',
+                options: [
+                    'a) imply',
+                    'b) moulded',
+                    'c) proponents',
+                    'd) oversimplification'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الأول'
+            },
+            // Vocabulary - النمط الثاني
+            {
+                id: 'q75',
+                text: 'What does the underlined word mean: "Muneer studies hard and always has a quiet (disposition) in class."',
+                options: [
+                    'a) Character or personality',
+                    'b) Passed from parent to child',
+                    'c) Helping something or somebody to develop',
+                    'd) People who publicly support an idea'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الثاني'
+            },
+            {
+                id: 'q76',
+                text: '"Many illnesses can be (hereditary), passed from parent to child."',
+                options: [
+                    'a) Character or personality',
+                    'b) Passed from parent to child',
+                    'c) Helping something or somebody to develop',
+                    'd) People who publicly support an idea'
+                ],
+                correct: 'b',
+                section: 'المفردات - النمط الثاني'
+            },
+            {
+                id: 'q77',
+                text: '"The teacher\'s advice seemed to (imply) that we should focus on our projects first."',
+                options: [
+                    'a) Suggest',
+                    'b) A particular characteristic or way of behaving',
+                    'c) Influenced or changed',
+                    'd) Making something easy to understand that it is no longer true'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الثاني'
+            },
+            {
+                id: 'q78',
+                text: '"Children are often (moulded) by their environment and the values they are taught."',
+                options: [
+                    'a) Passed from parent to child',
+                    'b) Influenced or changed',
+                    'c) Helping something or somebody to develop',
+                    'd) The quality of being easily hurt'
+                ],
+                correct: 'b',
+                section: 'المفردات - النمط الثاني'
+            },
+            // Vocabulary - النمط الثالث
+            {
+                id: 'q79',
+                text: 'Fill in the blank: "Suhā\'s intelligence is ______, she gets it from her parents."',
+                options: [
+                    'a) trait',
+                    'b) disposition',
+                    'c) hereditary',
+                    'd) moulded'
+                ],
+                correct: 'c',
+                section: 'المفردات - النمط الثالث'
+            },
+            {
+                id: 'q80',
+                text: 'Muneer studies hard and always has a quiet ______ in class.',
+                options: [
+                    'a) offspring',
+                    'b) disposition',
+                    'c) vulnerability',
+                    'd) trait'
+                ],
+                correct: 'b',
+                section: 'المفردات - النمط الثالث'
+            },
+            {
+                id: 'q81',
+                text: 'My brother, his wife and their ______ are all coming over for dinner this evening.',
+                options: [
+                    'a) offspring',
+                    'b) proponents',
+                    'c) moulded',
+                    'd) destiny'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الثالث'
+            },
+            {
+                id: 'q82',
+                text: 'Some people think that kindness is a ______, but I see it as a strength.',
+                options: [
+                    'a) trait',
+                    'b) nurture',
+                    'c) disposition',
+                    'd) vulnerability'
+                ],
+                correct: 'd',
+                section: 'المفردات - النمط الثالث'
+            },
+            {
+                id: 'q83',
+                text: 'My family, community and beliefs have very much ______ the person I am today.',
+                options: [
+                    'a) moulded',
+                    'b) implied',
+                    'c) nurtured',
+                    'd) oversimplified'
+                ],
+                correct: 'a',
+                section: 'المفردات - النمط الثالث'
+            },
+            // Verbs for Thinking and Understanding
+            {
+                id: 'q84',
+                text: 'Fill in the blank: "I simply can\'t ______ why two sisters with the same parents have such different personalities."',
+                options: [
+                    'a) conclude',
+                    'b) assume',
+                    'c) comprehend',
+                    'd) gather'
+                ],
+                correct: 'c',
+                section: 'أفكار للتفكير والفهم'
+            },
+            {
+                id: 'q85',
+                text: 'Because you had lived in Brazil, I ______ you spoke Portuguese.',
+                options: [
+                    'a) grasped',
+                    'b) assumed',
+                    'c) conceived',
+                    'd) perceived'
+                ],
+                correct: 'b',
+                section: 'أفكار للتفكير والفهم'
+            },
+            {
+                id: 'q86',
+                text: 'It\'s hard to ______ how much the world is likely to change in the next 50 years.',
+                options: [
+                    'a) reflect',
+                    'b) conceive',
+                    'c) conclude',
+                    'd) assume'
+                ],
+                correct: 'b',
+                section: 'أفكار للتفكير والفهم'
+            },
+            {
+                id: 'q87',
+                text: 'They failed to ______ just how important the decision was.',
+                options: [
+                    'a) assume',
+                    'b) reflect',
+                    'c) recognise',
+                    'd) deduce'
+                ],
+                correct: 'c',
+                section: 'أفكار للتفكير والفهم'
+            },
+            {
+                id: 'q88',
+                text: 'With difficulty, he managed to ______ what she was trying to explain.',
+                options: [
+                    'a) assume',
+                    'b) comprehend',
+                    'c) conclude',
+                    'd) consider'
+                ],
+                correct: 'b',
+                section: 'أفكار للتفكير والفهم'
+            },
+            {
+                id: 'q89',
+                text: 'From what I can ______, she\'s actually been fired, rather than resigning.',
+                options: [
+                    'a) gather',
+                    'b) consider',
+                    'c) conceive',
+                    'd) recognise'
+                ],
+                correct: 'a',
+                section: 'أفكار للتفكير والفهم'
+            },
+            // أسئلة الكتاب
+            {
+                id: 'q95',
+                text: 'He\'s very ______ and never brags about how good he is at everything, despite his talents.',
+                options: [
+                    'a) defensive',
+                    'b) humble',
+                    'c) tough',
+                    'd) enthusiastic'
+                ],
+                correct: 'b',
+                section: 'أسئلة الكتاب'
+            },
+            {
+                id: 'q96',
+                text: 'Are you ______ that people are more influenced by their upbringing than their personality?',
+                options: [
+                    'a) deciding',
+                    'b) implying',
+                    'c) conceiving',
+                    'd) deducing'
+                ],
+                correct: 'b',
+                section: 'أسئلة الكتاب'
+            },
+            {
+                id: 'q97',
+                text: 'The writer of the article is a ______ of the theory that early childhood habits last a lifetime.',
+                options: [
+                    'a) mover',
+                    'b) proponent',
+                    'c) go-getter',
+                    'd) soft touch'
+                ],
+                correct: 'b',
+                section: 'أسئلة الكتاب'
+            },
+            {
+                id: 'q98',
+                text: 'There is very little ______ in my cousin\'s life as he always plans everything down to the last detail.',
+                options: [
+                    'a) discretion',
+                    'b) humility',
+                    'c) spontaneity',
+                    'd) enthusiasm'
+                ],
+                correct: 'c',
+                section: 'أسئلة الكتاب'
+            },
+            {
+                id: 'q99',
+                text: 'I simply can\'t ______ why two sisters with the same parents have such different personalities.',
+                options: [
+                    'a) conclude',
+                    'b) assume',
+                    'c) comprehend',
+                    'd) consider'
+                ],
+                correct: 'c',
+                section: 'أسئلة الكتاب'
+            },
+            {
+                id: 'q100',
+                text: 'I suppose our boss is very ______ and always thinks about the long-term future of the business, rather than what\'s just round the corner.',
+                options: [
+                    'a) forward-seeing',
+                    'b) forward-looking',
+                    'c) forward-minded',
+                    'd) forward-thinking'
+                ],
+                correct: 'b',
+                section: 'أسئلة الكتاب'
+            }
+        ];
+
+        // توليد الأسئلة في الصفحة
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let currentSection = '';
+            
+            questions.forEach((q, index) => {
+                // إضافة عنوان القسم إذا تغير
+                if (q.section !== currentSection) {
+                    currentSection = q.section;
+                    const sectionTitle = document.createElement('div');
+                    sectionTitle.className = 'section-title';
+                    sectionTitle.textContent = currentSection;
+                    container.appendChild(sectionTitle);
+                }
+                
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.id = q.id;
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${index + 1}</div>
+                        <div class="question-text">${q.text}</div>
+                    </div>
+                    <div class="options">
+                        ${q.options.map(option => `
+                            <div class="option" onclick="selectOption(this, '${q.id}')">
+                                <input type="radio" name="${q.id}" value="${option.charAt(0)}"> ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="show-answer" onclick="toggleAnswer('a${q.id}')">إظهار الإجابة الصحيحة</button>
+                    <div class="correct-answer" id="a${q.id}">الإجابة الصحيحة: ${q.options.find(opt => opt.startsWith(q.correct + ')'))}</div>
+                `;
+                
+                container.appendChild(questionElement);
+            });
+            
+            updateProgress();
+        }
+
+        // تحديد خيار
+        function selectOption(element, questionId) {
+            const options = document.querySelectorAll(`#${questionId} .option`);
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('input').checked = false;
+            });
+            
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            
+            updateProgress();
+        }
+        
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const totalQuestions = questions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const progressPercentage = Math.round((answeredQuestions / totalQuestions) * 100);
+            
+            document.getElementById('progress-value').textContent = progressPercentage;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+        }
+
+        // إظهار/إخفاء الإجابة الصحيحة
+        function toggleAnswer(answerId) {
+            const answerElement = document.getElementById(answerId);
+            if (answerElement.style.display === 'block') {
+                answerElement.style.display = 'none';
+            } else {
+                answerElement.style.display = 'block';
+            }
+        }
+        
+        // حساب النتائج
+        function calculateResults() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unansweredCount = 0;
+            
+            // حساب الإجابات الصحيحة والخاطئة
+            questions.forEach(q => {
+                const selectedOption = document.querySelector(`input[name="${q.id}"]:checked`);
+                
+                if (selectedOption) {
+                    if (selectedOption.value === q.correct) {
+                        correctCount++;
+                    } else {
+                        wrongCount++;
+                    }
+                } else {
+                    unansweredCount++;
+                }
+            });
+            
+            // حساب النسبة المئوية
+            const totalQuestions = questions.length;
+            const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            // تحديد المستوى
+            let level = "";
+            if (scorePercentage >= 90) {
+                level = "ممتاز - مستوى متقدم جداً";
+            } else if (scorePercentage >= 80) {
+                level = "جيد جداً - مستوى متقدم";
+            } else if (scorePercentage >= 70) {
+                level = "جيد - مستوى فوق المتوسط";
+            } else if (scorePercentage >= 60) {
+                level = "مقبول - مستوى متوسط";
+            } else {
+                level = "ضعيف - يحتاج إلى تحسين";
+            }
+            
+            // عرض النتائج
+            document.getElementById('score').textContent = `${scorePercentage}%`;
+            document.getElementById('level').textContent = level;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+            document.getElementById('unansweredCount').textContent = unansweredCount;
+            
+            document.getElementById('results').style.display = 'block';
+            document.querySelector('.submit-section').style.display = 'none';
+            
+            // التمرير إلى النتائج
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // إعادة تعيين الاختبار
+        function resetQuiz() {
+            // إلغاء تحديد جميع الخيارات
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            const allInputs = document.querySelectorAll('input[type="radio"]');
+            allInputs.forEach(input => {
+                input.checked = false;
+            });
+            
+            // إخفاء جميع الإجابات الصحيحة
+            const allAnswers = document.querySelectorAll('.correct-answer');
+            allAnswers.forEach(answer => {
+                answer.style.display = 'none';
+            });
+            
+            // إعادة عرض قسم الإرسال وإخفاء النتائج
+            document.querySelector('.submit-section').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // إعادة تعيين شريط التقدم
+            updateProgress();
+            
+            // التمرير إلى الأعلى
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            renderQuestions();
+        });
+    </script>
+</body>
+</html>
